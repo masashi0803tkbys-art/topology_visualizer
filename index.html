@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topology Prompt Visualizer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="glass-header">
+            <h1>Topology Prompt Visualizer</h1>
+            <p>位相・トポロジー系最小単位トークンが画像生成に与える視覚的効果を解読します</p>
+        </header>
+
+        <main class="main-content">
+            <aside class="sidebar left-sidebar glass-panel">
+                <section class="control-group">
+                    <h2>Art Style (ベース画風)</h2>
+                    <div class="button-grid" id="style-selector">
+                        <button class="style-btn active" data-style="watercolor">透明水彩 (Wet-on-wet)</button>
+                        <button class="style-btn" data-style="pencil">鉛筆画 (Cross-hatch)</button>
+                        <button class="style-btn" data-style="charcoal">木炭画 (Smudging)</button>
+                    </div>
+                </section>
+
+                <section class="control-group">
+                    <h2>Topology Token (トポロジー単位)</h2>
+                    <div class="select-wrapper">
+                        <select id="token-selector" class="glass-select">
+                            <option value="edge">edge (境界の線・エッジ)</option>
+                            <option value="boundary">boundary (領域の境界線)</option>
+                            <option value="pixel">pixel (ピクセル単位の粒度)</option>
+                            <option value="voxel">voxel (ボクセル・立体単位)</option>
+                            <option value="zone">zone (特定の色/テクスチャ帯)</option>
+                            <option value="field">field (広範な空間・場)</option>
+                            <option value="area">area (面積・平面的な範囲)</option>
+                            <option value="region">region (区分された領域)</option>
+                            <option value="district">district (明確に区切られた区画)</option>
+                            <option value="sphere">sphere (球状の位相・光の広がり)</option>
+                            <option value="incline">incline (傾斜・斜面的な変化)</option>
+                            <option value="gradient">gradient (グラデーション・階調)</option>
+                            <option value="grade">grade (段階的な段差・レベル)</option>
+                            <option value="pitch">pitch (角度・勾配)</option>
+                        </select>
+                    </div>
+                </section>
+
+                <section class="control-group">
+                    <h2>Prompt Weight (適用強度)</h2>
+                    <div class="slider-container">
+                        <label for="weight-slider">強度: <span id="weight-value">0</span></label>
+                        <input type="range" id="weight-slider" min="-2" max="2" step="0.1" value="0">
+                        <div class="slider-labels">
+                            <span>Negative (-)</span>
+                            <span>Base (0)</span>
+                            <span>Positive (+)</span>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+
+            <section class="visualizer-container glass-panel">
+                <div class="visualizer" id="visualizer-node">
+                    <img src="base.png" alt="Base Sphere" class="base-image" id="base-image">
+                    <canvas id="effect-canvas"></canvas>
+                    <div class="filter-layer" id="filter-layer"></div>
+                </div>
+            </section>
+
+            <aside class="sidebar right-sidebar glass-panel">
+                <h2>Analysis & Phase (位相の解析)</h2>
+                <div class="analysis-content" id="analysis-content">
+                    <h3 id="current-token-name" class="gradient-text">edge</h3>
+                    <div class="status-badge" id="weight-badge">Base (0)</div>
+                    <p class="description" id="token-description">
+                        エッジは物体の輪郭や色面の境界を定義します。
+                    </p>
+                    <div class="phase-details">
+                        <h4>作用する位相 (Phase)</h4>
+                        <p id="phase-description">透明水彩においては、絵の具の「溜まり」や境界の滲み具合（ハードエッジかソフトエッジか）として現れます。</p>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- SVG Filters for complex visual effects -->
+    <svg style="width:0;height:0;position:absolute;" aria-hidden="true" focusable="false">
+        <defs>
+            <!-- Watercolor Filter -->
+            <filter id="watercolor">
+                <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="noise" />
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="10" xChannelSelector="R" yChannelSelector="G" result="displacement" />
+                <feGaussianBlur in="displacement" stdDeviation="2" result="blur" />
+                <feComponentTransfer in="blur" result="boost">
+                    <feFuncR type="linear" slope="1.2" intercept="-0.1"/>
+                    <feFuncG type="linear" slope="1.2" intercept="-0.1"/>
+                    <feFuncB type="linear" slope="1.2" intercept="-0.1"/>
+                </feComponentTransfer>
+                <feBlend mode="multiply" in="boost" in2="noise" />
+            </filter>
+            
+            <!-- Edge detection base for Pencil -->
+            <filter id="edge-detect">
+                <feConvolveMatrix in="SourceGraphic" order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" result="edges" />
+                <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 1 1 0 0" in="edges" />
+            </filter>
+        </defs>
+    </svg>
+
+    <script src="script.js"></script>
+</body>
+</html>
